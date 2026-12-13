@@ -1,0 +1,106 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+      <Schema Namespace="KlimaSistemleriDBModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2008" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="KlimaEkipmanlari">
+          <Key>
+            <PropertyRef Name="EkipmanID" />
+          </Key>
+          <Property Name="EkipmanID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="EkipmanAdi" Type="nvarchar" MaxLength="120" Nullable="false" />
+          <Property Name="Adet" Type="int" Nullable="false" />
+          <Property Name="SonKullanmaTarihi" Type="date" />
+          <Property Name="GeriDonusturulebilir" Type="bit" Nullable="false" />
+        </EntityType>
+        <EntityType Name="SistemKullanicilari">
+          <Key>
+            <PropertyRef Name="KullaniciID" />
+          </Key>
+          <Property Name="KullaniciID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Ad" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="Soyad" Type="nvarchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityContainer Name="KlimaSistemleriDBModelStoreContainer">
+          <EntitySet Name="KlimaEkipmanlari" EntityType="Self.KlimaEkipmanlari" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="SistemKullanicilari" EntityType="Self.SistemKullanicilari" Schema="dbo" store:Type="Tables" />
+        </EntityContainer>
+      </Schema>
+    </edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="KlimaSistemleriDBModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="KlimaEkipmanlari">
+          <Key>
+            <PropertyRef Name="EkipmanID" />
+          </Key>
+          <Property Name="EkipmanID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="EkipmanAdi" Type="String" MaxLength="120" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Adet" Type="Int32" Nullable="false" />
+          <Property Name="SonKullanmaTarihi" Type="DateTime" Precision="0" />
+          <Property Name="GeriDonusturulebilir" Type="Boolean" Nullable="false" />
+        </EntityType>
+        <EntityType Name="SistemKullanicilari">
+          <Key>
+            <PropertyRef Name="KullaniciID" />
+          </Key>
+          <Property Name="KullaniciID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Ad" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Soyad" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+        </EntityType>
+        <EntityContainer Name="KlimaSistemleriDBEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="KlimaEkipmanlari" EntityType="Self.KlimaEkipmanlari" />
+          <EntitySet Name="SistemKullanicilari" EntityType="Self.SistemKullanicilari" />
+        </EntityContainer>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="KlimaSistemleriDBModelStoreContainer" CdmEntityContainer="KlimaSistemleriDBEntities">
+          <EntitySetMapping Name="KlimaEkipmanlari">
+            <EntityTypeMapping TypeName="KlimaSistemleriDBModel.KlimaEkipmanlari">
+              <MappingFragment StoreEntitySet="KlimaEkipmanlari">
+                <ScalarProperty Name="EkipmanID" ColumnName="EkipmanID" />
+                <ScalarProperty Name="EkipmanAdi" ColumnName="EkipmanAdi" />
+                <ScalarProperty Name="Adet" ColumnName="Adet" />
+                <ScalarProperty Name="SonKullanmaTarihi" ColumnName="SonKullanmaTarihi" />
+                <ScalarProperty Name="GeriDonusturulebilir" ColumnName="GeriDonusturulebilir" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="SistemKullanicilari">
+            <EntityTypeMapping TypeName="KlimaSistemleriDBModel.SistemKullanicilari">
+              <MappingFragment StoreEntitySet="SistemKullanicilari">
+                <ScalarProperty Name="KullaniciID" ColumnName="KullaniciID" />
+                <ScalarProperty Name="Ad" ColumnName="Ad" />
+                <ScalarProperty Name="Soyad" ColumnName="Soyad" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="false" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="true" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>
