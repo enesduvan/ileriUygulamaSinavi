@@ -1,21 +1,26 @@
 # İleri Programlama Uygulama Sınavı — Çalışma Dokümanı
 
-> [!IMPORTANT]
-> Bu doküman **sınav öncesi hazırlık ve tekrar** içindir. Sınav kurallarına göre sınav esnasında önceden kaydedilmiş sorgu dokümanlarını ve yapay zekâ araçlarını açmak yasaktır *(yalnızca kullanıcı açma görevinde dokümanlara ve genel internete bakılabilir)*.
+> [!CAUTION]
+> **SINAV ESNASINDA BU DOKÜMANI AÇMA!**
+> Bu dosya **sınav öncesi hazırlık ve tekrar** içindir. Sınav kurallarına göre **her türlü yapay zekâ aracı** ve **önceden kaydedilmiş sorguların bulunduğu dokümanların kullanımı yasaktır**.
+> - ✅ **Sınavda serbest:** Genel internet kullanımı ve yalnızca **kullanıcı açma görevi (Görev 1)** için dokümanlar.
+> - ❌ **Sınavda yasak:** Yapay zekâ araçları, önceden hazırlanmış LINQ sorgu dosyaları / notları.
 
 ---
 
-## 1. Sınav Akışı ve Puanlama (45 Dakika / 50 Puan)
+## 1. Sınav Akışı, Kurallar ve Hazırlık Kontrol Listesi (45 Dakika / 50 Puan)
 
 | Görev | Yapılacak İş | Puan | Kritik Kural |
 | :--- | :--- | :---: | :--- |
 | **Görev 1** | SQL Server'da `ogr_` ile başlayan login + şifre oluşturma | 10 | Adı mutlaka **`ogr_`** ile başlamalı (örn. `ogr_okulnumaran`). |
-| **Görev 2** | C# + EF ile kullanıcı tablosuna kendi Ad/Soyadını ekleme | 15 | SSMS'ten elle değil, C# koduyla (`Add` + `SaveChanges`) eklenmeli. |
+| **Görev 2** | C# + EF ile kullanıcı tablosuna kendi Ad/Soyadını ekleme | 15 | SSMS'ten elle değil, C# koduyla (**nesne oluşturma → `Add` → `SaveChanges`**) eklenmeli. |
 | **Görev 3** | Atanan veritabanının 1. LINQ (lambda) sorusu | 15 | Lambda sözdizimi, `GroupBy` yok, sonucu ekrana yazdır. |
 | **Görev 4** | Atanan veritabanının 2. LINQ (lambda) sorusu | 10 | Lambda sözdizimi, `GroupBy` yok, sonucu ekrana yazdır. |
 
-> [!CAUTION]
-> Yalnızca **sana atanan veritabanında** çalış. Başka veritabanlarındaki veya başka öğrencilere ait kayıtları silmek/değiştirmek kopya sayılır (0 puan).
+### Sınav Günü Teknik ve Donanım Sorumlulukları
+- **Kendi bilgisayarını getirebilirsin**, ancak **Ethernet kartıyla kablolu ağa bağlanmak zorunlu**. Laptopunda RJ-45 Ethernet girişi yoksa **USB / Type-C → Ethernet dönüştürücünü** mutlaka yanında getir!
+- **C# Console App (.NET Framework)** projesini açmak, `EntityFramework` kurmak, bağlantıyı sağlamak ve kodu çalıştırmak **tamamen senin sorumluluğunda**. Sınavdan önce bilgisayarında Visual Studio, `.NET Framework 4.8` ve SSMS'in sorunsuz çalıştığını test et.
+- Yalnızca **sana atanan veritabanında** çalış. Başka veritabanlarındaki veya başka öğrencilere ait kayıtları silmek/değiştirmek kopya sayılır (0 puan).
 
 ---
 
@@ -72,28 +77,56 @@ Sınavda zaman kaybetmemek ve *"entity'ye erişemiyorum"* hatası yaşamamak iç
 
 ## 4. Görev 2: Entity Framework ile Kayıt Ekleme (15 Puan)
 
-Tablo ve kolon adlarını `Model1.Context.cs` ve ilgili `.cs` sınıfından kontrol edip şablonu uyarla:
+> [!IMPORTANT]
+> Sınav dokümanı bu görevde özellikle **3 adımın C# koduyla yapılmasını** şart koşar: **nesne oluşturma → ekleme (`Add`) → kaydetme (`SaveChanges`)**. SSMS üzerinden elle eklenen kayıt **0 puan** alır!
+
+Tablo ve kolon adlarını `Model1.Context.cs` ve ilgili `.cs` sınıfından kontrol edip şu 3 adımı uygula:
 
 ```csharp
 using (AtananDBEntities db = new AtananDBEntities())
 {
+    // 1. ADIM: Nesne oluşturma (ID otomatik artan olduğu için ID'ye değer ATANMAZ!)
     KullaniciTablosu yeni = new KullaniciTablosu();
     yeni.Ad = "Enes";
     yeni.Soyad = "Duvan";
 
+    // 2. ADIM: Ekleme — kaydı yalnızca bellekte (EF takibine) "eklenecek" olarak işaretler
     db.KullaniciTablosu.Add(yeni);
+
+    // 3. ADIM: Kaydetme (EN KRİTİK SATIR!) — SQL'e INSERT gönderip veritabanına kalıcı yazar
     db.SaveChanges();
 }
 ```
 
+### Her Satır Neden Önemli?
+- **`using (AtananDBEntities db = new AtananDBEntities())`:** Veritabanı bağlantısını açar, blok bitince güvenli biçimde kapatır.
+- **`new KullaniciTablosu()`:** Tablodaki yeni satırı temsil eden C# nesnesini oluşturur. Birincil anahtar (`ID` / `IDENTITY`) SQL Server tarafından otomatik verildiği için **ID kolonuna değer yazılmaz**, yalnızca `Ad` ve `Soyad` doldurulur.
+- **`db.KullaniciTablosu.Add(yeni);`:** Yeni nesneyi EF'in değişiklik takipçisine ekler. **Dikkat:** `Add(...)` tek başına veritabanına yazmaz!
+- **`db.SaveChanges();`:** **Asla unutma!** `Add` ile bekleyen kaydı SQL `INSERT` komutuyla gerçek veritabanına işler. `SaveChanges()` yazılmazsa kod hatasız çalışır ama tabloya **hiçbir şey eklenmez** (15 puan gider!).
+
 > [!TIP]
-> Bu metodu **sadece 1 kez** çalıştır. SSMS'te veya C#'ta kaydın eklendiğini gördükten sonra `Main()` içinde `//add();` şeklinde yorum satırına al ki 1. ve 2. soruyu test ederken kendini tekrar tekrar ekleme.
+> Bu metodu **sadece 1 kez** çalıştır. SSMS'te veya C#'ta kaydın tabloya düştüğünü gördükten sonra `Main()` içinde `//add();` şeklinde yorum satırına al ki 1. ve 2. soruyu test ederken kendini tekrar tekrar ekleme.
 
 ---
 
-## 5. Unutmaman Gereken LINQ Kuralları (Pratikteki Tuzaklar!)
+## 5. Unutmaman Gereken EF & LINQ Metotları ve Kuralları
 
-### A. Sınır Operatörleri Sözlüğü
+### A. Temel Metotlar — Ne İşe Yarar?
+| Metot | Ne İşe Yarar? | Dikkat Edilecek Nokta |
+| :--- | :--- | :--- |
+| `.Add(nesne)` | Yeni kaydı EF'te eklenecek olarak işaretler | Tek başına DB'ye yazmaz, ardından `SaveChanges()` şart! |
+| `.SaveChanges()` | Bekleyen eklemeleri SQL Server'a kalıcı yazar | Unutulursa hata vermez ama kayıt eklenmez! |
+| `.Where(x => koşul)` | Koşula uyan satırları filtreler | `Sum` ve `Average` mutlaka `Where`'den **sonra** gelir. |
+| `.OrderBy(x => alan)` | Küçükten büyüğe / **artan** sıralar | Ucuzdan pahalıya, eskiden yeniye, **en eski**. |
+| `.OrderByDescending(x => alan)` | Büyükten küçüğe / **azalan** sıralar | Pahalıdan ucuza, yeniden eskiye, **en pahalı / en çok**. |
+| `.Take(N)` | Sıralı listenin ilk `N` kaydını alır | Mutlaka `OrderBy` / `OrderByDescending` **sonrasında** kullanılır. |
+| `.Select(x => new { ... })` | Sadece istenen kolonları seçer | Listeleme sorularında gereksiz kolonları çekmemek için ekle. |
+| `.ToList()` | Sorguyu çalıştırıp sonuçları listeye çevirir | `foreach` ile dönülecek sorguların sonuna eklenir. |
+| `.Sum(x => alan)` | Filtrelenen kayıtların toplamını hesaplar | Çarpım toplamı da alabilir: `.Sum(x => x.Adet * x.Fiyat)`. |
+| `.Average(x => alan)` | Filtrelenen kayıtların ortalamasını hesaplar | **Ondalıklı (`double`/`decimal`)** sonuç döndürür, `(int)` yapma! |
+| `.StartsWith("...")` | Metnin belirli ifadeyle **başlayıp başlamadığını** kontrol eder | *"ile başlayan"* sorularında `Contains` yerine kullanılır. |
+
+### B. Sınır Operatörleri Sözlüğü
 | Soru Metnindeki İfade | Doğru Operatör | Örnek |
 | :--- | :---: | :--- |
 | `...den fazla` / `...den büyük` / `...den sonra` | `>` | `x.Fiyat > 500` |
@@ -102,20 +135,20 @@ using (AtananDBEntities db = new AtananDBEntities())
 | `...ve altı` / `...veya öncesi` / `en fazla` | `<=` | `x.Tarih <= bitis` |
 | `A ile B (dahil) arasında` | `>= A && <= B` | İki uç da dâhil! |
 
-### B. Sıralama Yönü Sözlüğü
+### C. Sıralama Yönü Sözlüğü
 | Soru Metnindeki İfade | Metot |
 | :--- | :--- |
 | Artan, ucuzdan pahalıya, azdan çoğa, eskiden yeniye, **en eski** | `.OrderBy(x => ...)` |
 | Azalan, pahalıdan ucuza, çoktan aza, yeniden eskiye, **en pahalı / en çok / en büyük** | `.OrderByDescending(x => ...)` |
 
-### C. Metot Zinciri Sırası
+### D. Metot Zinciri Sırası
 - **Listeleme sorularında sıra:**
   `db.Tablo` → `.Where(...)` → `.OrderBy / OrderByDescending(...)` → `.Take(...)` → `.Select(x => new { ... })` → `.ToList()`
 - **Hesaplama sorularında sıra:**
   - Filtreli toplam/ortalama: `db.Tablo` → `.Where(...)` → `.Sum(...)` / `.Average(...)`
   - İlk N kaydın toplamı/ortalaması: `db.Tablo` → `.OrderByDescending(...)` → `.Take(N)` → `.Sum(...)` / `.Average(...)`
 
-### D. Pratiklerde Yakaladığımız 5 Kritik Dikkat Noktası
+### E. Pratiklerde Yakaladığımız 5 Kritik Dikkat Noktası
 1. **Kolon adını iki kez oku:** Soru *"ortalama adedi"* derken yanlışlıkla `Fiyat` yazma!
 2. **İki tarih arasında işaret yönü:** Başlangıç **`>=`**, bitiş **`<=`** olmalı (ikisini de `>=` yazma!).
 3. **Toplama/Ortalama için `foreach` değil `Sum`/`Average` kullan:** `foreach` içinde `(int)` dönüşümü kuruşları siler ve sınav LINQ metodu ister.
