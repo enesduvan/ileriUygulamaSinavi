@@ -111,20 +111,24 @@ using (AtananDBEntities db = new AtananDBEntities())
 
 ## 5. Unutmaman Gereken EF & LINQ Metotları ve Kuralları
 
-### A. Temel Metotlar — Ne İşe Yarar?
-| Metot | Ne İşe Yarar? | Dikkat Edilecek Nokta |
-| :--- | :--- | :--- |
-| `.Add(nesne)` | Yeni kaydı EF'te eklenecek olarak işaretler | Tek başına DB'ye yazmaz, ardından `SaveChanges()` şart! |
-| `.SaveChanges()` | Bekleyen eklemeleri SQL Server'a kalıcı yazar | Unutulursa hata vermez ama kayıt eklenmez! |
-| `.Where(x => koşul)` | Koşula uyan satırları filtreler | `Sum` ve `Average` mutlaka `Where`'den **sonra** gelir. |
-| `.OrderBy(x => alan)` | Küçükten büyüğe / **artan** sıralar | Ucuzdan pahalıya, eskiden yeniye, **en eski**. |
-| `.OrderByDescending(x => alan)` | Büyükten küçüğe / **azalan** sıralar | Pahalıdan ucuza, yeniden eskiye, **en pahalı / en çok**. |
-| `.Take(N)` | Sıralı listenin ilk `N` kaydını alır | Mutlaka `OrderBy` / `OrderByDescending` **sonrasında** kullanılır. |
-| `.Select(x => new { ... })` | Sadece istenen kolonları seçer | Listeleme sorularında gereksiz kolonları çekmemek için ekle. |
-| `.ToList()` | Sorguyu çalıştırıp sonuçları listeye çevirir | `foreach` ile dönülecek sorguların sonuna eklenir. |
-| `.Sum(x => alan)` | Filtrelenen kayıtların toplamını hesaplar | Çarpım toplamı da alabilir: `.Sum(x => x.Adet * x.Fiyat)`. |
-| `.Average(x => alan)` | Filtrelenen kayıtların ortalamasını hesaplar | **Ondalıklı (`double`/`decimal`)** sonuç döndürür, `(int)` yapma! |
-| `.StartsWith("...")` | Metnin belirli ifadeyle **başlayıp başlamadığını** kontrol eder | *"ile başlayan"* sorularında `Contains` yerine kullanılır. |
+### A. Hangi Metot Ne İşe Yarar? (Kısa ve Net)
+
+- **`Add(nesne)`** → Yeni oluşturduğun kaydı Entity Framework'ün belleğine *"bu veritabanına eklenecek"* diye sıraya koyar. **Tek başına veritabanına yazmaz!**
+- **`SaveChanges()`** → `Add` ile sıraya koyduğun değişiklikleri gerçek SQL (`INSERT`) komutu olarak SQL Server'a gönderir ve kalıcı olarak kaydeder. **Unutursan hata vermez ama tabloya hiçbir şey eklenmez!**
+- **`Where(x => koşul)`** → Tablodaki kayıtları şarta göre **filtreler** (sadece koşula uyanları geçirir).
+  - Örnek: `.Where(x => x.Fiyat > 500)` → Fiyatı 500'den büyük olanları alır.
+  - Örnek: `.Where(x => x.SonKullanmaTarihi == null)` → Tarihi boş (`NULL`) olanları alır.
+  - Örnek: `.Where(x => x.SinavTarihi.Year == 2024)` → Tarihi 2024 yılı içinde olanları alır.
+- **`OrderBy(x => alan)`** → Kayıtları **küçükten büyüğe (artan)** sıralar *(ucuzdan pahalıya, azdan çoğa, eskiden yeniye, **en eski** tarih en başa gelir)*.
+- **`OrderByDescending(x => alan)`** → Kayıtları **büyükten küçüğe (azalan)** sıralar *(pahalıdan ucuza, çoktan aza, yeniden eskiye, **en pahalı / en çok / en büyük** en başa gelir)*.
+- **`Take(N)`** → Listenin **en başından `N` tane kayıt** alır *(örneğin `Take(3)` ilk 3 kaydı alır)*.
+  - **Önemli:** Anlamlı olması için mutlaka `OrderBy` veya `OrderByDescending` **sonrasında** yazılır! *(En pahalı 3 = `OrderByDescending` + `Take(3)`; en eski 3 = `OrderBy` + `Take(3)`)*
+- **`Select(x => new { x.Alan1, x.Alan2 })`** → Tablonun tamamı yerine **yalnızca istenen kolonları seçer** *(örneğin sadece ad ve fiyat)*. Listeleme sorularında mutlaka ekle.
+- **`ToList()`** → Yazdığın LINQ sorgusunu SQL Server'da çalıştırıp sonucu C# listesine çevirir (`foreach` ile ekrana yazdırmadan önce sonuna eklenir).
+- **`Sum(x => alan)`** → Filtrelenen kayıtların **toplamını** tek sayı olarak verir. İçinde çarpma işlemi de yapılabilir: `.Sum(x => x.Adet * x.Fiyat)`. *(Mutlaka `Where` veya `Take`'ten sonra yazılır!)*
+- **`Average(x => alan)`** → Filtrelenen kayıtların **ortalamasını** ondalıklı (`double`/`decimal`) olarak hesaplar. *(Mutlaka `Where` veya `Take`'ten sonra yazılır; sonucu `(int)` yapma!)*
+- **`StartsWith("metin")`** → Bir metnin belli bir kelimeyle **başlayıp başlamadığını** kontrol eder.
+  - Örnek: `.Where(x => x.SinavAdi.StartsWith("Deneme"))` → Adı `"Deneme"` ile başlayanları alır. **Dikkat:** `Contains("Deneme")` ortada geçenleri de getirir, o yüzden *"ile başlayan"* sorusunda mutlaka `StartsWith` kullan!
 
 ### B. Sınır Operatörleri Sözlüğü
 | Soru Metnindeki İfade | Doğru Operatör | Örnek |
